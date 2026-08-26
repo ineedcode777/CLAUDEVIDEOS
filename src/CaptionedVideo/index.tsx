@@ -1,5 +1,5 @@
 import { Caption, createTikTokStyleCaptions } from "@remotion/captions";
-import { getVideoMetadata } from "@remotion/media-utils";
+import { parseMedia } from "@remotion/media-parser";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AbsoluteFill,
@@ -30,11 +30,14 @@ export const calculateCaptionedVideoMetadata: CalculateMetadataFunction<
   z.infer<typeof captionedVideoSchema>
 > = async ({ props }) => {
   const fps = 30;
-  const metadata = await getVideoMetadata(props.src);
+  const { slowDurationInSeconds } = await parseMedia({
+    src: props.src,
+    fields: { slowDurationInSeconds: true },
+  });
 
   return {
     fps,
-    durationInFrames: Math.floor(metadata.durationInSeconds * fps),
+    durationInFrames: Math.floor(slowDurationInSeconds * fps),
   };
 };
 
